@@ -3495,3 +3495,5 @@ requirements.
 BeatAPI-authored documentation is licensed under CC BY 4.0 and validation code
 under MIT. Third-party prompts, videos, screenshots, names, and source posts
 retain their original rights.
+
+- [awesome-happywan-prompts](https://github.com/BeatAPI/awesome-happywan-prompts) — 200+ sourced video examples, including 45-second clips and creator-published prompts. [HappyWan API](https://beatapi.io/happywan-api).
