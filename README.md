@@ -3496,4 +3496,5 @@ BeatAPI-authored documentation is licensed under CC BY 4.0 and validation code
 under MIT. Third-party prompts, videos, screenshots, names, and source posts
 retain their original rights.
 
+- [Seedance 2.6 partner teaser tracker](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) — compare the 45-second, 70-reference teaser with live HappyWan and Seedance 2.5 baselines.
 - [awesome-happywan-prompts](https://github.com/BeatAPI/awesome-happywan-prompts) — 200+ sourced video examples, including 45-second clips and creator-published prompts. [HappyWan API](https://beatapi.io/happywan-api).
