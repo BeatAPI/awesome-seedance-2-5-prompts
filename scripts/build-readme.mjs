@@ -230,6 +230,12 @@ retain their original rights.
 
 - [Seedance 2.6 partner teaser tracker](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) — compare the 45-second, 70-reference teaser with live HappyWan and Seedance 2.5 baselines.
 - [awesome-happywan-prompts](https://github.com/BeatAPI/awesome-happywan-prompts) — 200+ sourced video examples, including 45-second clips and creator-published prompts. [HappyWan API](https://beatapi.io/happywan-api).
+
+## Next-Gen Watchlist: Claude Opus 5.6
+
+- **Interactive Web Gallery:** [BeatAPI Claude Opus 5.6 Prompts](https://beatapi.io/claude-opus-5-6-prompts) — visual showcases & community sightings tracker
+- **Open-Source Video & Code Repo:** [BeatAPI/awesome-opus-5-6-videos](https://github.com/BeatAPI/awesome-opus-5-6-videos) — pure Claude Opus 5.6 WebGPU, Three.js & SVG demos
+- **API Starter Kit:** [BeatAPI/claude-opus-5-6-api](https://github.com/BeatAPI/claude-opus-5-6-api) — Python, Node.js, TypeScript & cURL ready for Day-1 swap
 `;
 
 const readmeWithCurrentCount = readme.replace(

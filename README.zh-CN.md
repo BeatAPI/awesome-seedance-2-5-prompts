@@ -388,3 +388,9 @@ npm test
 
 BeatAPI 原创文档使用 CC BY 4.0，验证代码使用 MIT。第三方 Prompt、视频、
 截图、署名和来源帖子仍归原权利人所有。
+
+## 下一代追踪：Claude Opus 5.6
+
+- **官网交互式画廊：** [BeatAPI Claude Opus 5.6 Prompts](https://beatapi.io/claude-opus-5-6-prompts) — 可视化案例与社区线索追踪
+- **开源视频与代码画廊：** [BeatAPI/awesome-opus-5-6-videos](https://github.com/BeatAPI/awesome-opus-5-6-videos) — 纯 Claude Opus 5.6 WebGPU、Three.js 与 SVG 演示
+- **API 开发起步包：** [BeatAPI/claude-opus-5-6-api](https://github.com/BeatAPI/claude-opus-5-6-api) — Python / Node.js / TypeScript / cURL 开箱即用
