@@ -3496,7 +3496,7 @@ BeatAPI-authored documentation is licensed under CC BY 4.0 and validation code
 under MIT. Third-party prompts, videos, screenshots, names, and source posts
 retain their original rights.
 
-- [Seedance 2.6 partner teaser tracker](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) — compare the 45-second, 70-reference teaser with live HappyWan and Seedance 2.5 baselines.
+- [Awesome Seedance 2.6 Prompts](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) — real Seedance 2.6 & 2.6 Flash showcases alongside live HappyWan and Seedance 2.5 baselines.
 - [awesome-happywan-prompts](https://github.com/BeatAPI/awesome-happywan-prompts) — 200+ sourced video examples, including 45-second clips and creator-published prompts. [HappyWan API](https://beatapi.io/happywan-api).
 
 ## Next-Gen Watchlist: Claude Opus 5.6
@@ -3512,3 +3512,10 @@ retain their original rights.
 - **Muse Image 2 API Docs ($0.008/img flat):** [docs.beatapi.io/api-reference/image-api/muse-image-2](https://docs.beatapi.io/api-reference/image-api/muse-image-2) — high-res generation & multi-turn editing via `images`
 - **Prompt Gallery & Starter Kit:** [BeatAPI/awesome-muse-video-2-prompts](https://github.com/BeatAPI/awesome-muse-video-2-prompts) · [BeatAPI/muse-video-2-api](https://github.com/BeatAPI/muse-video-2-api)
 - **ComfyUI Custom Nodes:** [BeatAPI/comfyui-muse-video-2](https://github.com/BeatAPI/comfyui-muse-video-2) — Muse Image 2 -> Muse Video 2 multi-reference workflows
+
+## Launching Soon on BeatAPI: Seedance 2.6 & Seedance 2.6 Flash
+
+- **Official API Page:** [BeatAPI Seedance 2.6 API](https://beatapi.io/seedance-2.6-api) — officially announced Dec 16, 2026 at Volcano Engine FORCE (up to 45s & 70 references; API model IDs launching soon)
+- **Prompt Gallery & Live Baselines:** [BeatAPI/awesome-seedance-2-6-prompts](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) — real Seedance 2.6 showcases + Seedance 2.5 & HappyWan live baselines
+- **API Starter Kit & PyPI CLI:** [BeatAPI/seedance-2-6-api](https://github.com/BeatAPI/seedance-2-6-api) — Day-1 availability probe (`beatapi-seedance-2-6`) + Python / Node.js / TypeScript / cURL starters
+- **MCP Server & n8n Node:** [BeatAPI/seedance-2-6-mcp](https://github.com/BeatAPI/seedance-2-6-mcp) · [BeatAPI/n8n-nodes-seedance-2-6](https://github.com/BeatAPI/n8n-nodes-seedance-2-6)
