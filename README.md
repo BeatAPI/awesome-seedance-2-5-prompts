@@ -13,7 +13,8 @@ Source-backed Seedance 2.5 video prompts with WebM examples and creator attribut
 **[Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=awesome-seedance-2-5-prompts)** ·
 **[API Docs](https://docs.beatapi.io/quick-guide?utm_source=github&utm_medium=readme&utm_campaign=awesome-seedance-2-5-prompts)** ·
 **[简体中文](./README.zh-CN.md)** ·
-**[Browse all 330 prompt + video examples](./prompts/README.md)**
+**[Browse all 330 prompt + video examples](./prompts/README.md)** ·
+**[RapidAPI](https://rapidapi.com/kh844257437/api/seedance-2-5-2-0-api-ai-video-generator-native-audio)**
 
 ## Featured Gallery (30 of 330)
 
@@ -243,6 +244,12 @@ remain consistent.
 Use the [prompt submission form](https://github.com/BeatAPI/awesome-seedance-2-5-prompts/issues/new?template=prompt.yml)
 or read [CONTRIBUTING.md](./CONTRIBUTING.md) for source, rights, and acceptance
 requirements.
+
+## Also Available On
+
+[![Try on RapidAPI](https://img.shields.io/badge/Try%20on-RapidAPI-0055DA?style=flat-square)](https://rapidapi.com/kh844257437/api/seedance-2-5-2-0-api-ai-video-generator-native-audio)
+
+- **RapidAPI Hub:** [Seedance 2.5 API on RapidAPI](https://rapidapi.com/kh844257437/api/seedance-2-5-2-0-api-ai-video-generator-native-audio) — official BeatAPI access channel on RapidAPI Hub
 
 ## License
 
