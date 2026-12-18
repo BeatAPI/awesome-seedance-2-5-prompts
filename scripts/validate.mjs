@@ -8,18 +8,44 @@ const [englishReadme, chineseReadme] = await Promise.all([
   readFile(new URL('../README.zh-CN.md', import.meta.url), 'utf8'),
 ]);
 
+// Verify clickable hero & exact BeatAPI URLs (NOTE: /seedance-2.5-api uses a dot, /seedance-2-5-api is 404)
+assert.match(
+  englishReadme,
+  /<a href="https:\/\/beatapi\.io\/seedance-2-5-prompts[^"]*">\s*<img src="\.\/assets\/readme-hero\.webp"[^>]*\/>\s*<\/a>/,
+  'English README hero banner must link to https://beatapi.io/seedance-2-5-prompts'
+);
+assert.ok(
+  englishReadme.includes('https://beatapi.io/seedance-2-5-prompts'),
+  'English README must link to https://beatapi.io/seedance-2-5-prompts'
+);
+assert.ok(
+  englishReadme.includes('https://beatapi.io/seedance-2.5-api'),
+  'English README must link to https://beatapi.io/seedance-2.5-api'
+);
 assert.equal(
-  englishReadme.includes(
-    '[Open the Seedance 2.5 Prompt Gallery](https://beatapi.io/seedance-2-5-prompts)'
-  ),
+  englishReadme.includes('/seedance-2-5-api'),
   false,
-  'English README should leave the gallery entry to the repository Website link'
+  'English README must not use the broken /seedance-2-5-api URL (use /seedance-2.5-api)'
+);
+assert.match(
+  chineseReadme,
+  /<a href="https:\/\/beatapi\.io\/zh\/seedance-2-5-prompts[^"]*">\s*<img src="\.\/assets\/readme-hero\.webp"[^>]*\/>\s*<\/a>/,
+  'Chinese README hero banner must link to https://beatapi.io/zh/seedance-2-5-prompts'
 );
 assert.ok(
   chineseReadme.includes(
     '[打开 Seedance 2.5 提示词画廊](https://beatapi.io/zh/seedance-2-5-prompts)'
   ),
   'Chinese README must link directly to the localized Seedance 2.5 gallery'
+);
+assert.ok(
+  chineseReadme.includes('https://beatapi.io/zh/seedance-2.5-api'),
+  'Chinese README must link to https://beatapi.io/zh/seedance-2.5-api'
+);
+assert.equal(
+  chineseReadme.includes('/seedance-2-5-api'),
+  false,
+  'Chinese README must not use the broken /seedance-2-5-api URL (use /seedance-2.5-api)'
 );
 
 assert.equal(catalog.version, 1, 'catalog version must be 1');
@@ -31,11 +57,50 @@ assert.equal(
 assert.ok(Array.isArray(catalog.prompts), 'prompts must be an array');
 assert.ok(catalog.prompts.length >= 100, 'catalog must contain at least 100 prompts');
 const featuredCount = 30;
+const expectedFeatured = Math.min(featuredCount, catalog.prompts.length);
+
+// Verify 3-column HTML visual card grids and case detail pages
+const cardPattern =
+  /<td width="33%" valign="top">\s*<a href="\.\/prompts\/cases\/([a-z0-9-]+)\.md">/g;
+const enCardSlugs = [...englishReadme.matchAll(cardPattern)].map((match) => match[1]);
+const zhCardSlugs = [...chineseReadme.matchAll(cardPattern)].map((match) => match[1]);
+
 assert.equal(
-  (englishReadme.match(/^### \d+\./gm) ?? []).length,
-  Math.min(featuredCount, catalog.prompts.length),
-  'README should display a bounded featured gallery'
+  enCardSlugs.length,
+  expectedFeatured,
+  `English README 3-column visual grid should contain exactly ${expectedFeatured} featured cards`
 );
+assert.equal(
+  zhCardSlugs.length,
+  expectedFeatured,
+  `Chinese README 3-column visual grid should contain exactly ${expectedFeatured} featured cards`
+);
+assert.deepEqual(
+  zhCardSlugs,
+  enCardSlugs,
+  'Chinese README visual grid should match the English featured card set'
+);
+for (const slug of enCardSlugs) {
+  const caseSource = await readFile(
+    new URL(`../prompts/cases/${slug}.md`, import.meta.url),
+    'utf8'
+  );
+  assert.match(caseSource, /^# .+/m, `${slug}: case page missing heading`);
+  assert.ok(
+    caseSource.includes('~~~~text'),
+    `${slug}: case page missing verbatim prompt block`
+  );
+  assert.ok(
+    caseSource.includes('https://beatapi.io/seedance-2.5-api'),
+    `${slug}: case page missing /seedance-2.5-api CTA`
+  );
+  assert.equal(
+    caseSource.includes('/seedance-2-5-api'),
+    false,
+    `${slug}: case page must not use /seedance-2-5-api`
+  );
+}
+
 assert.ok(
   englishReadme.includes(
     `Browse all ${catalog.prompts.length} prompt + video examples`
@@ -194,4 +259,4 @@ assert.equal(
   'every published prompt must have a verified output status'
 );
 
-console.log(`Validated ${catalog.prompts.length} Seedance 2.5 prompts.`);
+console.log(`Validated ${catalog.prompts.length} Seedance 2.5 prompts and ${enCardSlugs.length} featured visual cards.`);

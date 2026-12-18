@@ -1,18 +1,24 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 
 const readmeFile = new URL('../README.md', import.meta.url);
+const chineseReadmeFile = new URL('../README.zh-CN.md', import.meta.url);
 const catalogFile = new URL('../prompts/catalog.json', import.meta.url);
 const pageSize = 25;
 const featuredCount = 30;
 const pagesDir = new URL('../prompts/pages/', import.meta.url);
 const categoriesDir = new URL('../prompts/categories/', import.meta.url);
 const useCasesDir = new URL('../prompts/use-cases/', import.meta.url);
+const casesDir = new URL('../prompts/cases/', import.meta.url);
 const catalogIndexFile = new URL('../prompts/README.md', import.meta.url);
 
 const startMarker = '<!-- GENERATED_VIDEO_GALLERY_START -->';
 const endMarker = '<!-- GENERATED_VIDEO_GALLERY_END -->';
+const zhStartMarker = '<!-- GENERATED_ZH_VIDEO_GALLERY_START -->';
+const zhEndMarker = '<!-- GENERATED_ZH_VIDEO_GALLERY_END -->';
 const playButton =
   'https://img.shields.io/badge/PLAY_VIDEO-3158E8?style=for-the-badge';
+const playWebmButton =
+  'https://img.shields.io/badge/PLAY_WEBM-3158E8?style=for-the-badge';
 
 const animatedPreviewOrder = [
   'vietnamese-mythic-sea-battle',
@@ -61,8 +67,16 @@ function escapeHtml(value) {
     .replaceAll('>', '&gt;');
 }
 
-function titleFor(entry) {
-  return typeof entry.title === 'string' ? entry.title : entry.title.en;
+function titleFor(entry, lang = 'en') {
+  if (typeof entry.title === 'string') return entry.title;
+  if (lang === 'zh') return entry.title.zh || entry.title.en;
+  return entry.title.en;
+}
+
+function previewFor(entry, assetPrefix = '.') {
+  return animatedPreviewSlugs.has(entry.slug)
+    ? `${assetPrefix}/assets/readme-previews/${entry.slug}.webp`
+    : entry.media.thumbnail;
 }
 
 function promptPreview(prompt, limit = 180) {
@@ -82,10 +96,7 @@ function sourceHandleFor(entry) {
 
 function renderEntry(entry, index, heading = '###', assetPrefix = '.') {
   const title = titleFor(entry);
-  const isAnimated = animatedPreviewSlugs.has(entry.slug);
-  const preview = isAnimated
-    ? `${assetPrefix}/assets/readme-previews/${entry.slug}.webp`
-    : entry.media.thumbnail;
+  const preview = previewFor(entry, assetPrefix);
   const category = entry.category.replaceAll('-', ' ');
   const sourceName = sourceHandleFor(entry);
 
@@ -111,8 +122,98 @@ ${entry.prompt.trim()}
 ---`;
 }
 
-const [readme, catalogSource] = await Promise.all([
+function renderCardCell(entry, lang = 'en') {
+  const title = titleFor(entry, lang);
+  const preview = previewFor(entry, '.');
+  const sourceName = sourceHandleFor(entry);
+  const caseHref = `./prompts/cases/${entry.slug}.md`;
+  const videoLabel = lang === 'zh' ? '视频' : 'Video';
+  const galleryUrl =
+    lang === 'zh'
+      ? 'https://beatapi.io/zh/seedance-2-5-prompts?utm_source=github&utm_medium=card&utm_campaign=awesome-seedance-2-5-prompts'
+      : 'https://beatapi.io/seedance-2-5-prompts?utm_source=github&utm_medium=card&utm_campaign=awesome-seedance-2-5-prompts';
+  const galleryLabel = lang === 'zh' ? '在线画廊' : 'Web Gallery';
+
+  return `    <td width="33%" valign="top">
+      <a href="${caseHref}"><img src="${preview}" alt="${escapeHtml(title)}" width="100%" /></a><br />
+      <a href="${caseHref}"><strong>${escapeHtml(title)}</strong></a><br />
+      <a href="${entry.source.url}">${sourceName}</a> · <a href="${caseHref}">Prompt</a> · <a href="${entry.media.video}">${videoLabel}</a><br />
+      <sub>${entry.duration} · ${entry.aspectRatio} · <a href="${galleryUrl}">${galleryLabel}</a></sub>
+    </td>`;
+}
+
+function renderVisualGrid(featuredEntries, lang = 'en') {
+  const rows = [];
+  for (let i = 0; i < featuredEntries.length; i += 3) {
+    const slice = featuredEntries.slice(i, i + 3);
+    const cells = slice.map((entry) => renderCardCell(entry, lang));
+    while (cells.length < 3) {
+      cells.push('    <td width="33%" valign="top"></td>');
+    }
+    rows.push(`  <tr>\n${cells.join('\n')}\n  </tr>`);
+  }
+  return `<table>\n${rows.join('\n')}\n</table>`;
+}
+
+function caseDocument(entry, totalCount) {
+  const titleEn = titleFor(entry, 'en');
+  const titleZh = titleFor(entry, 'zh');
+  const preview = previewFor(entry, '../..');
+  const sourceName = sourceHandleFor(entry);
+  const category = entry.category.replaceAll('-', ' ');
+  const zhHeading =
+    titleZh && titleZh !== titleEn ? `\n> **中文标题：** ${titleZh}\n` : '';
+  const descLines = [];
+  if (entry.description?.en) descLines.push(entry.description.en);
+  if (entry.description?.zh && entry.description.zh !== entry.description?.en) {
+    descLines.push(entry.description.zh);
+  }
+  const descriptionBlock = descLines.length ? `\n${descLines.join('\n\n')}\n` : '';
+
+  return `# ${titleEn}
+${zhHeading}
+[← Back to Featured Gallery](../../README.md) · [中文 README](../../README.zh-CN.md) · [Browse all ${totalCount} prompts](../README.md)
+
+<p align="center">
+  <a href="${entry.media.video}">
+    <img src="${preview}" alt="${escapeHtml(titleEn)} video preview" width="720" />
+  </a>
+</p>
+
+[![Play WebM](${playWebmButton})](${entry.media.video})
+
+**[Play WebM Video](${entry.media.video})** · **Author Source:** [${sourceName} on X](${entry.source.url}) · **JSON Record:** [\`prompts/${entry.slug}.json\`](../${entry.slug}.json)
+${descriptionBlock}
+## Metadata
+
+| Field | Value |
+| --- | --- |
+| **Model** | Seedance 2.5 |
+| **Author** | [${sourceName}](${entry.source.url}) |
+| **Category** | \`${entry.category}\` (${category}) |
+| **Mode** | \`${entry.mode}\` (\`${entry.workflowMode}\`) |
+| **Duration** | ${entry.duration} |
+| **Aspect Ratio** | ${entry.aspectRatio} |
+| **Ingredients** | ${entry.ingredients.join(', ')} |
+| **Verification** | \`${entry.outputStatus}\` · \`${entry.promptVisibility}\` |
+
+## Full Prompt
+
+~~~~text
+${entry.prompt.trim()}
+~~~~
+
+## Run Seedance 2.5 on BeatAPI
+
+- **[Live Interactive Prompt Gallery](https://beatapi.io/seedance-2-5-prompts?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)** — browse and filter Seedance 2.5 showcases on the web ([中文画廊](https://beatapi.io/zh/seedance-2-5-prompts?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts))
+- **[Use Seedance 2.5 API](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)** — unified API access, model docs, and live pricing ([中文 API 页](https://beatapi.io/zh/seedance-2.5-api?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts))
+- **[Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)** · **[API Docs](https://docs.beatapi.io/quick-guide?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)**
+`;
+}
+
+const [readme, chineseReadme, catalogSource] = await Promise.all([
   readFile(readmeFile, 'utf8'),
+  readFile(chineseReadmeFile, 'utf8'),
   readFile(catalogFile, 'utf8'),
 ]);
 for (const requiredLink of [
@@ -142,6 +243,8 @@ const entries = catalogEntries
     return a.index - b.index;
   })
   .map(({ entry }) => entry);
+const featuredEntries = entries.slice(0, featuredCount);
+
 for (const entry of entries) {
   const matchingUseCases = useCases.filter((useCase) =>
     useCase.categories.includes(entry.category)
@@ -153,6 +256,7 @@ for (const entry of entries) {
   }
 }
 const categoryNames = [...new Set(entries.map((entry) => entry.category))].sort();
+const pageCount = Math.ceil(entries.length / pageSize);
 
 function pageDocument(pageEntries, pageIndex) {
   const start = pageIndex * pageSize;
@@ -199,7 +303,7 @@ ${useCases.map((useCase) => `- [${useCase.label}](./use-cases/${useCase.slug}.md
 
 ## Pages
 
-${Array.from({ length: Math.ceil(entries.length / pageSize) }, (_, index) =>
+${Array.from({ length: pageCount }, (_, index) =>
   `- [Page ${index + 1}](./pages/${index + 1}.md) — prompts ${index * pageSize + 1}–${Math.min((index + 1) * pageSize, entries.length)}`
 ).join('\n')}
 
@@ -208,71 +312,82 @@ ${Array.from({ length: Math.ceil(entries.length / pageSize) }, (_, index) =>
 ${categoryNames.map((category) => `- [${category.replaceAll('-', ' ')}](./categories/${category}.md)`).join('\n')}
 `;
 
-const gallery = `${startMarker}
+const enGalleryBlock = `${startMarker}
 
 **Browse by use case:** ${useCaseLinks}
 
-${entries.slice(0, featuredCount).map((entry, index) => renderEntry(entry, index)).join('\n\n')}
+${renderVisualGrid(featuredEntries, 'en')}
 
-${endMarker}
+→ **[Browse all ${entries.length} prompt + video examples](./prompts/README.md)** (${pageCount} pages · ${categoryNames.length} categories · ${useCases.length} use cases) · [Contribute a prompt](https://github.com/BeatAPI/awesome-seedance-2-5-prompts/issues/new?template=prompt.yml)
 
-## Contributing
+${endMarker}`;
 
-Use the [prompt submission form](https://github.com/BeatAPI/awesome-seedance-2-5-prompts/issues/new?template=prompt.yml)
-or read [CONTRIBUTING.md](./CONTRIBUTING.md) for source, rights, and acceptance
-requirements.
+const zhGalleryBlock = `${zhStartMarker}
 
-## License
+**按场景浏览：** ${useCaseLinks}
 
-BeatAPI-authored documentation is licensed under CC BY 4.0 and validation code
-under MIT. Third-party prompts, videos, screenshots, names, and source posts
-retain their original rights.
+${renderVisualGrid(featuredEntries, 'zh')}
 
-- [Awesome Seedance 2.6 Prompts](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) — real Seedance 2.6 & 2.6 Flash showcases alongside live HappyWan and Seedance 2.5 baselines.
-- [awesome-happywan-prompts](https://github.com/BeatAPI/awesome-happywan-prompts) — 200+ sourced video examples, including 45-second clips and creator-published prompts. [HappyWan API](https://beatapi.io/happywan-api).
+→ **[浏览全部 ${entries.length} 条案例](./prompts/README.md)**（${pageCount} 页 · ${categoryNames.length} 个分类 · ${useCases.length} 大场景） · [提交 Prompt](https://github.com/BeatAPI/awesome-seedance-2-5-prompts/issues/new?template=prompt.yml)
 
-## Next-Gen Watchlist: Claude Opus 5.6
+${zhEndMarker}`;
 
-- **Official API Page:** [BeatAPI Claude Opus 5.6 API](https://beatapi.io/claude-opus-5-6-api) — Day-1 availability tracker & unified API access
-- **Interactive Web Gallery:** [BeatAPI Claude Opus 5.6 Prompts](https://beatapi.io/claude-opus-5-6-prompts) — visual showcases & community sightings tracker
-- **Open-Source Video & Code Repo:** [BeatAPI/awesome-opus-5-6-videos](https://github.com/BeatAPI/awesome-opus-5-6-videos) — pure Claude Opus 5.6 WebGPU, Three.js & SVG demos
-- **API Starter Kit:** [BeatAPI/claude-opus-5-6-api](https://github.com/BeatAPI/claude-opus-5-6-api) — Python, Node.js, TypeScript & cURL ready for Day-1 swap
-
-## Live Now on BeatAPI: Muse Video 2 ($0.01/s) & Muse Image 2 ($0.008/img)
-
-- **Muse Video 2 API ($0.01/s · 87.5% off Meta official):** [beatapi.io/muse-video-2-api](https://beatapi.io/muse-video-2-api) ([API Docs](https://docs.beatapi.io/api-reference/video-api/muse-video-2)) — 4–30s 720p with native synced audio & up to 10 \`reference_images\`
-- **Muse Image 2 API ($0.008/img flat):** [beatapi.io/muse-image-2-api](https://beatapi.io/muse-image-2-api) ([API Docs](https://docs.beatapi.io/api-reference/image-api/muse-image-2)) — high-res generation & multi-turn editing via \`images\`
-- **Prompt Gallery & Starter Kit:** [BeatAPI/awesome-muse-video-2-prompts](https://github.com/BeatAPI/awesome-muse-video-2-prompts) · [BeatAPI/muse-video-2-api](https://github.com/BeatAPI/muse-video-2-api)
-- **ComfyUI Custom Nodes:** [BeatAPI/comfyui-muse-video-2](https://github.com/BeatAPI/comfyui-muse-video-2) — Muse Image 2 -> Muse Video 2 multi-reference workflows
-
-## Launching Soon on BeatAPI: Seedance 2.6 & Seedance 2.6 Flash
-
-- **Official API Page:** [BeatAPI Seedance 2.6 API](https://beatapi.io/seedance-2.6-api) — officially announced Dec 16, 2026 at Volcano Engine FORCE (up to 45s & 70 references; API model IDs launching soon)
-- **Prompt Gallery & Live Baselines:** [BeatAPI/awesome-seedance-2-6-prompts](https://github.com/BeatAPI/awesome-seedance-2-6-prompts) — real Seedance 2.6 showcases + Seedance 2.5 & HappyWan live baselines
-- **API Starter Kit & PyPI CLI:** [BeatAPI/seedance-2-6-api](https://github.com/BeatAPI/seedance-2-6-api) — Day-1 availability probe (\`beatapi-seedance-2-6\`) + Python / Node.js / TypeScript / cURL starters
-- **MCP Server & n8n Node:** [BeatAPI/seedance-2-6-mcp](https://github.com/BeatAPI/seedance-2-6-mcp) · [BeatAPI/n8n-nodes-seedance-2-6](https://github.com/BeatAPI/n8n-nodes-seedance-2-6)
-`;
-
-const readmeWithCurrentCount = readme.replace(
-  /\[Browse all \d+ prompt \+ video examples\]/,
-  `[Browse all ${entries.length} prompt + video examples]`
-);
-const markerPattern = new RegExp(
-  `${startMarker}[\\s\\S]*$`,
-  'm'
-);
-if (!markerPattern.test(readmeWithCurrentCount)) {
+const markerPattern = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`, 'm');
+if (!markerPattern.test(readme)) {
   throw new Error('README gallery markers are missing');
 }
+const zhMarkerPattern = new RegExp(
+  `${zhStartMarker}[\\s\\S]*?${zhEndMarker}`,
+  'm'
+);
+if (!zhMarkerPattern.test(chineseReadme)) {
+  throw new Error('Chinese README gallery markers are missing');
+}
 
-const nextReadme = readmeWithCurrentCount.replace(markerPattern, gallery);
+const nextReadme = readme
+  .replaceAll(
+    /\[Browse all \d+ prompt \+ video examples\]/g,
+    `[Browse all ${entries.length} prompt + video examples]`
+  )
+  .replace(
+    /## Featured Gallery \(\d+ of \d+\)/,
+    `## Featured Gallery (${featuredEntries.length} of ${entries.length})`
+  )
+  .replace(markerPattern, enGalleryBlock);
+
+const nextChineseReadme = chineseReadme
+  .replace(/\[浏览全部 \d+ 条案例\]/, `[浏览全部 ${entries.length} 条案例]`)
+  .replace(
+    /## 精选可视化案例（\d+ \/ \d+）/,
+    `## 精选可视化案例（${featuredEntries.length} / ${entries.length}）`
+  )
+  .replace(zhMarkerPattern, zhGalleryBlock);
+
+const expectedCaseFiles = new Set(
+  featuredEntries.map((entry) => `${entry.slug}.md`)
+);
+
 if (process.argv.includes('--check')) {
   if (nextReadme !== readme) {
     throw new Error('README gallery is out of date; run npm run readme:build');
   }
+  if (nextChineseReadme !== chineseReadme) {
+    throw new Error('Chinese README gallery is out of date; run npm run readme:build');
+  }
+  const actualCaseFiles = (await readdir(casesDir))
+    .filter((file) => file.endsWith('.md'))
+    .sort();
+  const sortedExpectedCaseFiles = [...expectedCaseFiles].sort();
+  if (JSON.stringify(actualCaseFiles) !== JSON.stringify(sortedExpectedCaseFiles)) {
+    throw new Error('prompts/cases/ file list is out of date; run npm run readme:build');
+  }
   const generatedFiles = [
     [catalogIndexFile, catalogIndex],
-    ...Array.from({ length: Math.ceil(entries.length / pageSize) }, (_, index) => [
+    ...featuredEntries.map((entry) => [
+      new URL(`${entry.slug}.md`, casesDir),
+      caseDocument(entry, entries.length),
+    ]),
+    ...Array.from({ length: pageCount }, (_, index) => [
       new URL(`${index + 1}.md`, pagesDir),
       pageDocument(entries.slice(index * pageSize, (index + 1) * pageSize), index),
     ]),
@@ -291,39 +406,50 @@ if (process.argv.includes('--check')) {
       throw new Error(`${file.pathname} is out of date; run npm run readme:build`);
     }
   }
-  console.log(`README gallery is current (${entries.length} videos).`);
+  console.log(`README gallery is current (${entries.length} videos, ${featuredEntries.length} featured cards).`);
 } else {
   await Promise.all([
     mkdir(pagesDir, { recursive: true }),
     mkdir(categoriesDir, { recursive: true }),
     mkdir(useCasesDir, { recursive: true }),
+    mkdir(casesDir, { recursive: true }),
   ]);
   const expectedUseCaseFiles = new Set(
     useCases.map((useCase) => `${useCase.slug}.md`)
   );
-  const staleUseCaseFiles = (await readdir(useCasesDir)).filter(
-    (file) => file.endsWith('.md') && !expectedUseCaseFiles.has(file)
+  const [staleUseCaseFiles, staleCaseFiles] = await Promise.all([
+    readdir(useCasesDir).then((files) =>
+      files.filter((file) => file.endsWith('.md') && !expectedUseCaseFiles.has(file))
+    ),
+    readdir(casesDir).then((files) =>
+      files.filter((file) => file.endsWith('.md') && !expectedCaseFiles.has(file))
+    ),
+  ]);
+  await Promise.all([
+    ...staleUseCaseFiles.map((file) => unlink(new URL(file, useCasesDir))),
+    ...staleCaseFiles.map((file) => unlink(new URL(file, casesDir))),
+  ]);
+  await Promise.all([
+    writeFile(readmeFile, nextReadme),
+    writeFile(chineseReadmeFile, nextChineseReadme),
+    writeFile(catalogIndexFile, catalogIndex),
+    ...featuredEntries.map((entry) =>
+      writeFile(new URL(`${entry.slug}.md`, casesDir), caseDocument(entry, entries.length))
+    ),
+    ...Array.from({ length: pageCount }, (_, index) =>
+      writeFile(
+        new URL(`${index + 1}.md`, pagesDir),
+        pageDocument(entries.slice(index * pageSize, (index + 1) * pageSize), index)
+      )
+    ),
+    ...categoryNames.map((category) =>
+      writeFile(new URL(`${category}.md`, categoriesDir), categoryDocument(category))
+    ),
+    ...useCases.map((useCase) =>
+      writeFile(new URL(`${useCase.slug}.md`, useCasesDir), useCaseDocument(useCase))
+    ),
+  ]);
+  console.log(
+    `Updated README & README.zh-CN with ${featuredEntries.length} featured visual cards, ${featuredEntries.length} case detail pages, and views for all ${entries.length} prompts.`
   );
-  await Promise.all(
-    staleUseCaseFiles.map((file) => unlink(new URL(file, useCasesDir)))
-  );
-  await writeFile(readmeFile, nextReadme);
-  await writeFile(catalogIndexFile, catalogIndex);
-  await Promise.all(
-    [
-      ...Array.from({ length: Math.ceil(entries.length / pageSize) }, (_, index) =>
-        writeFile(
-          new URL(`${index + 1}.md`, pagesDir),
-          pageDocument(entries.slice(index * pageSize, (index + 1) * pageSize), index)
-        )
-      ),
-      ...categoryNames.map((category) =>
-        writeFile(new URL(`${category}.md`, categoriesDir), categoryDocument(category))
-      ),
-      ...useCases.map((useCase) =>
-        writeFile(new URL(`${useCase.slug}.md`, useCasesDir), useCaseDocument(useCase))
-      ),
-    ]
-  );
-  console.log(`Updated README with ${Math.min(featuredCount, entries.length)} featured prompts and generated views for all ${entries.length}.`);
 }
