@@ -287,3 +287,5 @@ retain their original rights.
 - **Interactive Prompt Gallery:** [beatapi.io/midjourney-v9-prompts](https://beatapi.io/midjourney-v9-prompts) — visual Midjourney V9 showcases & copyable prompts on BeatAPI
 - **Open-Source Prompt Repo:** [BeatAPI/awesome-midjourney-v9-prompts](https://github.com/BeatAPI/awesome-midjourney-v9-prompts) — Midjourney V9 curated prompt gallery & API integration examples
 
+
+[Google Flow API alternative (Veo 3.1)](https://beatapi.io/veo-3.1-api) · [Compare workflows](https://beatapi.io/blog/google-flow-api)
