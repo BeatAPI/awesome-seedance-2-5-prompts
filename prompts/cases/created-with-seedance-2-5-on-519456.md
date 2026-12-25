@@ -45,6 +45,6 @@ Keep perfect character consistency (same face, skin tone, eyes, hairstyle, jewel
 
 ## Run Seedance 2.5 on BeatAPI
 
-- **[Live Interactive Prompt Gallery](https://beatapi.io/seedance-2-5-prompts?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)** — browse and filter Seedance 2.5 showcases on the web ([中文画廊](https://beatapi.io/zh/seedance-2-5-prompts?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts))
-- **[Use Seedance 2.5 API](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)** — unified API access, model docs, and live pricing ([中文 API 页](https://beatapi.io/zh/seedance-2.5-api?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts))
-- **[Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)** · **[API Docs](https://beatapi.io/docs/quick-guide?utm_source=github&utm_medium=case&utm_campaign=awesome-seedance-2-5-prompts)**
+- **[Live Interactive Prompt Gallery](https://beatapi.io/seedance-2-5-prompts?utm_source=github&utm_medium=referral&utm_campaign=awesome-seedance-2-5-prompts)** — browse and filter Seedance 2.5 showcases on the web ([中文画廊](https://beatapi.io/zh/seedance-2-5-prompts?utm_source=github&utm_medium=referral&utm_campaign=awesome-seedance-2-5-prompts))
+- **[Use Seedance 2.5 API](https://beatapi.io/seedance-2.5-api?utm_source=github&utm_medium=referral&utm_campaign=awesome-seedance-2-5-prompts)** — unified API access, model docs, and live pricing ([中文 API 页](https://beatapi.io/zh/seedance-2.5-api?utm_source=github&utm_medium=referral&utm_campaign=awesome-seedance-2-5-prompts))
+- **[Pricing](https://beatapi.io/pricing?utm_source=github&utm_medium=referral&utm_campaign=awesome-seedance-2-5-prompts)** · **[API Docs](https://beatapi.io/docs/quick-guide?utm_source=github&utm_medium=referral&utm_campaign=awesome-seedance-2-5-prompts)**
